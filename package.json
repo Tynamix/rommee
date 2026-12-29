@@ -1,0 +1,10 @@
+{
+  "name": "rommee",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rommé und Räuberrommé im Browser, 3D-Tisch mit WebGL2, ohne Laufzeit-Abhängigkeiten",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}

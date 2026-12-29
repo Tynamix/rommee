@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<!-- Zeichnet alle Kartenbilder in eine große Textur. Aufruf über karten-atlas.cjs. -->
+<html lang="de"><meta charset="utf-8">
+<style>
+@font-face { font-family: Capra; src: url(/assets/fonts/caprasimo-latin-400-normal.woff2); }
+body { margin: 0; background: #555; font-family: Capra; }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+const SPALTEN = 8, ZEILEN = 7, B = 256, H = 360;   // muss zu src/szene/kartenbatch.js passen
+const ROT = "#b3261e", SCHWARZ = "#231a17", PAPIER = "#fbf4e4", PETROL = "#17495a", GOLD = "#d2962f";
+const FARBEN = ["karo", "herz", "pik", "kreuz"];   // Reihenfolge wie FARBE in src/regeln/karten.js
+const SVGNAME = { karo: "diamond", herz: "heart", pik: "spade", kreuz: "club" };
+const RAENGE = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K"];
+const cv = document.getElementById("c"), g = cv.getContext("2d");
+cv.width = SPALTEN * B; cv.height = ZEILEN * H;
+
+// ---------- Farbzeichen als Pfade in einem Feld von -1..1 ----------
+const zeichen = {
+  herz: new Path2D("M0 .92C-.28 .5-.98 .1-.98-.38C-.98-.72-.74-.92-.48-.92C-.25-.92-.08-.78 0-.55C.08-.78 .25-.92 .48-.92C.74-.92 .98-.72 .98-.38C.98 .1 .28 .5 0 .92Z"),
+  karo: new Path2D("M0-1C.18-.62 .45-.27 .76 0C.45 .27 .18 .62 0 1C-.18 .62-.45 .27-.76 0C-.45-.27-.18-.62 0-1Z"),
+  pik: new Path2D("M0-.98C.2-.52 .94-.14 .94 .3C.94 .58 .73 .74 .5 .74C.32 .74 .17 .66 .08 .5C.1 .72 .18 .86 .34 .96L-.34 .96C-.18 .86-.1 .72-.08 .5C-.17 .66-.32 .74-.5 .74C-.73 .74-.94 .58-.94 .3C-.94-.14-.2-.52 0-.98Z"),
+  kreuz: new Path2D("M.07 .26C.1 .6 .18 .84 .36 .96L-.36 .96C-.18 .84-.1 .6-.07 .26C-.17 .46-.34 .56-.53 .56C-.79 .56-.98 .36-.98 .11C-.98-.14-.78-.34-.53-.34C-.46-.34-.39-.32-.33-.29C-.42-.38-.46-.48-.46-.57C-.46-.8-.25-.97 0-.97C.25-.97 .46-.8 .46-.57C.46-.48 .42-.38 .33-.29C.39-.32 .46-.34 .53-.34C.78-.34 .98-.14 .98 .11C.98 .36 .79 .56 .53 .56C.34 .56 .17 .46 .07 .26Z"),
+};
+const farbton = (f) => (f === "herz" || f === "karo" ? ROT : SCHWARZ);
+function symbol(f, x, y, r, dreh, farbe) {
+  g.save(); g.translate(x, y); if (dreh) g.rotate(Math.PI); g.scale(r, r);
+  g.fillStyle = farbe || farbton(f); g.fill(zeichen[f]); g.restore();
+}
+const beideHaelften = (fn) => { fn(); g.save(); g.translate(B, H); g.rotate(Math.PI); fn(); g.restore(); };
+
+function papier() {
+  g.fillStyle = PAPIER; g.fillRect(0, 0, B, H);
+}
+function index(text, f) {
+  beideHaelften(() => {
+    g.fillStyle = farbton(f); g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.lineJoin = "round"; g.strokeStyle = PAPIER; g.lineWidth = 12;
+    g.save(); g.translate(42, 76);
+    g.font = "86px Capra";
+    const w = g.measureText(text).width, k = Math.min(1, 64 / w);
+    g.scale(k, 1); g.strokeText(text, 0, 0); g.fillText(text, 0, 0); g.restore();
+    symbol(f, 42, 112, 27, false, PAPIER); symbol(f, 42, 112, 23);
+  });
+}
+const L = 0.4, R = 0.6, M = 0.5;
+const BILD = {
+  2: [[M, .17]], 3: [[M, .17], [M, .5, 1]], 4: [[L, .17], [R, .17]], 5: [[L, .17], [R, .17], [M, .5, 1]],
+  6: [[L, .17], [R, .17], [L, .5, 1], [R, .5, 1]], 7: [[L, .17], [R, .17], [L, .5, 1], [R, .5, 1], [M, .335, 1]],
+  8: [[L, .17], [R, .17], [L, .5, 1], [R, .5, 1], [M, .335]],
+  9: [[L, .15], [R, .15], [L, .383], [R, .383], [M, .5, 1]], 10: [[L, .15], [R, .15], [L, .383], [R, .383], [M, .266]],
+};
+function zahl(r, f) {
+  const gr = r >= 9 ? 20 : 22;
+  for (const [x, y, einmal] of BILD[r]) {
+    symbol(f, x * B, y * H, gr);
+    if (!einmal) symbol(f, (1 - x) * B, (1 - y) * H, gr, true);
+  }
+}
+function ass(f) {
+  const x = B / 2, y = H / 2;
+  g.strokeStyle = farbton(f); g.globalAlpha = .85;
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2, l = i % 2 ? 12 : 22;
+    g.lineWidth = i % 2 ? 2 : 3.2; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x + Math.cos(a) * 74, y + Math.sin(a) * 74); g.lineTo(x + Math.cos(a) * (74 + l), y + Math.sin(a) * (74 + l)); g.stroke();
+  }
+  g.globalAlpha = 1;
+  symbol(f, x, y, 52);
+}
+
+// ---------- Hofkarten: Figuren aus svg-cards, ohne deren Rahmen und Ecken ----------
+const quelle = new DOMParser().parseFromString(await (await fetch("/werkzeug/quellen/svg-cards.svg")).text(), "image/svg+xml");
+const NS = "http://www.w3.org/1999/xlink";
+const ziel = (el) => (el.getAttributeNS && el.getAttributeNS(NS, "href")) || "";
+async function figur(id, joker) {
+  const doc = quelle.cloneNode(true), el = doc.getElementById(id);
+  for (const k of [...el.children]) {
+    const verweise = [k, ...k.querySelectorAll("*")].map(ziel).filter(Boolean);
+    const rahmen = (k.getAttribute("style") || "").startsWith("fill:none;stroke:#000000;stroke-width:1") && k.querySelectorAll("path").length === 4 && k.children.length === 4;
+    const ecke = verweise.length && verweise.every((v) => /^#(base|heart|diamond|spade|club|n_\d+|jack|queen|king)$/.test(v)) && k.querySelectorAll("path,circle").length === 0;
+    if (rahmen || ecke) k.remove();
+  }
+  el.removeAttribute("id"); el.setAttribute("id", "figur");
+  const root = doc.documentElement;
+  for (const k of [...root.children]) if (k !== el && k.tagName !== "defs" && !k.contains(el)) { /* bleibt als Vorlage für <use>, wird aber nicht gezeigt */ }
+  const teile = new XMLSerializer().serializeToString(el);
+  const vorlagen = [...root.children].filter((k) => k !== el).map((k) => new XMLSerializer().serializeToString(k)).join("");
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="${NS}" width="676" height="978" viewBox="0 0 169.075 244.64"><defs>${vorlagen}</defs>${teile}</svg>`;
+  const im = new Image();
+  im.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  await im.decode();
+  const c = new OffscreenCanvas(676, 978), q = c.getContext("2d");
+  q.drawImage(im, 0, 0);
+  // Grelle Grundfarben auf die warme Farbwelt des Spiels ziehen
+  const d = q.getImageData(0, 0, 676, 978), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const [r, gg, b] = [p[i] / 255, p[i + 1] / 255, p[i + 2] / 255];
+    // Anteile der sechs Grundtöne, daraus neu mischen
+    const w = Math.min(r, gg, b), rest = [r - w, gg - w, b - w];
+    const gelb = Math.min(rest[0], rest[1]), rot = rest[0] - gelb, blau = rest[2], gruen = Math.max(0, rest[1] - gelb);
+    const mix = (k) => w * [251, 244, 228][k] + gelb * [226, 160, 52][k] * 1.05 + rot * [184, 40, 30][k] + blau * [26, 84, 106][k] * 1.3 + gruen * [60, 120, 80][k] + (1 - Math.max(r, gg, b)) * [35, 26, 23][k];
+    p[i] = Math.min(255, mix(0)); p[i + 1] = Math.min(255, mix(1)); p[i + 2] = Math.min(255, mix(2));
+  }
+  q.putImageData(d, 0, 0);
+  return c;
+}
+function hof(bild, f) {
+  // Figur in einem feinen Goldrahmen
+  const x = 54, y = 24, w = B - 108, h = H - 48;
+  g.save();
+  g.beginPath(); g.roundRect(x, y, w, h, 7); g.clip();
+  g.fillStyle = "#f5e8cb"; g.fillRect(x, y, w, h);
+  g.imageSmoothingQuality = "high";
+  const k = (h + 2) / (978 * 0.965), bw = 676 * k, bh = 978 * k;
+  g.globalCompositeOperation = "multiply"; g.drawImage(bild, (B - bw) / 2, (H - bh) / 2, bw, bh);
+  g.restore();
+  g.strokeStyle = GOLD; g.lineWidth = 3; g.beginPath(); g.roundRect(x, y, w, h, 7); g.stroke();
+}
+function joker(bild, farbe) {
+  g.save(); g.imageSmoothingQuality = "high";
+  g.globalCompositeOperation = "multiply";
+  const k = 0.86; const bw = B * k, bh = bw * 978 / 676;
+  g.beginPath(); g.rect(0, H / 2 - bh * .386, B, bh * .772); g.clip(); // ohne die Schrift der Vorlage
+  g.drawImage(bild, B * .53 - bw * .5, H * .5 - bh * .5, bw, bh); g.restore();
+  beideHaelften(() => {
+    g.fillStyle = farbe; stern(42, 48, 30, 13);
+    g.font = "33px Capra"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    [..."JOKER"].forEach((b, i) => { g.strokeStyle = PAPIER; g.lineWidth = 8; g.strokeText(b, 42, 112 + i * 31); g.fillText(b, 42, 112 + i * 31); });
+  });
+}
+function stern(x, y, a, b) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const w = (i / 10) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? b : a; g.lineTo(x + Math.cos(w) * r, y + Math.sin(w) * r); }
+  g.closePath(); g.fill();
+}
+
+// ---------- Rückseite ----------
+function rueckseite() {
+  papier();
+  const x = 13, y = 13, w = B - 26, h = H - 26;
+  g.save(); g.beginPath(); g.roundRect(x, y, w, h, 12); g.fillStyle = PETROL; g.fill(); g.clip();
+  const dx = w / 6, dy = h / 9;
+  g.lineWidth = 1.7; g.strokeStyle = "#e9cf9a";
+  for (let i = -10; i < 20; i++) {
+    g.globalAlpha = .6;
+    g.beginPath(); g.moveTo(x + i * dx, y); g.lineTo(x + i * dx + 9 * dx, y + h); g.stroke();
+    g.beginPath(); g.moveTo(x + i * dx, y); g.lineTo(x + i * dx - 9 * dx, y + h); g.stroke();
+  }
+  g.globalAlpha = 1;
+  for (let r = 0; r < 19; r++) for (let c = 0; c < 14; c++) {
+    if ((r + c) % 2 === 0) continue;
+    const px = x + c * dx / 2, py = y + r * dy / 2;
+    for (let k = 0; k < 4; k++) {
+      g.save(); g.translate(px, py); g.rotate(k * Math.PI / 2 + Math.PI / 4);
+      g.fillStyle = "#e9cf9a"; g.beginPath(); g.ellipse(0, -5.4, 2.6, 5, 0, 0, 7); g.fill(); g.restore();
+    }
+    g.fillStyle = "#c0402f"; g.beginPath(); g.arc(px, py, 2.6, 0, 7); g.fill();
+  }
+  // Medaillon
+  g.translate(B / 2, H / 2);
+  for (let k = 0; k < 16; k++) { g.save(); g.rotate((k / 16) * Math.PI * 2); g.fillStyle = "#e9cf9a"; g.beginPath(); g.ellipse(0, -58, 9, 15, 0, 0, 7); g.fill(); g.restore(); }
+  g.fillStyle = PETROL; g.beginPath(); g.arc(0, 0, 59, 0, 7); g.fill();
+  g.strokeStyle = "#e9cf9a"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 55, 0, 7); g.stroke();
+  g.fillStyle = "#103642"; g.beginPath(); g.arc(0, 0, 48, 0, 7); g.fill();
+  [["herz", 0, -21], ["pik", 21, 0], ["karo", 0, 21], ["kreuz", -21, 0]].forEach(([f, a, b]) => symbol(f, a, b, 13, false, f === "herz" || f === "karo" ? "#d2523f" : "#e9cf9a"));
+  g.restore();
+  g.strokeStyle = "#e9cf9a"; g.lineWidth = 3; g.beginPath(); g.roundRect(x + 6, y + 6, w - 12, h - 12, 8); g.stroke();
+}
+
+await document.fonts.load("80px Capra");
+async function zelle(i, fn) {
+  g.save(); g.translate((i % SPALTEN) * B, Math.floor(i / SPALTEN) * H);
+  g.beginPath(); g.rect(0, 0, B, H); g.clip(); await fn(); g.restore();
+}
+for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) {
+  const f = FARBEN[s];
+  const bild = r > 10 ? await figur(`${SVGNAME[f]}_${["jack", "queen", "king"][r - 11]}`) : null;
+  await zelle(s * 13 + r - 1, () => { papier(); if (r === 1) ass(f); else if (r <= 10) zahl(r, f); else hof(bild, f); index(RAENGE[r - 1], f); });
+}
+const jr = await figur("joker_red"), js = await figur("joker_black");
+await zelle(52, () => { papier(); joker(jr, ROT); });
+await zelle(53, () => { papier(); joker(js, PETROL); });
+await zelle(54, rueckseite);
+await zelle(55, papier);
+window.fertig = cv.toDataURL("image/webp", 0.9);
+</script>
+</html>

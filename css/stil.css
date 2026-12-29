@@ -1,0 +1,178 @@
+@font-face { font-family: Caprasimo; src: url(../assets/fonts/caprasimo-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url(../assets/fonts/alegreya-sans-latin-500-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; src: url(../assets/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 800; src: url(../assets/fonts/alegreya-sans-latin-800-normal.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  --nacht: #0b161b;      /* dunkles Zimmer */
+  --petrol: #17495a;     /* Kartenrücken */
+  --petrol-hell: #2b6c80;
+  --papier: #fbf4e4;     /* Karten */
+  --tinte: #2a1c15;
+  --kirsch: #b3261e;     /* rote Farbzeichen */
+  --glut: #ffc069;       /* Kerzenlicht */
+  --rauch: #b9c6c9;      /* ruhiger Text auf Nacht */
+  --oben: env(safe-area-inset-top, 0px);
+  --unten: env(safe-area-inset-bottom, 0px);
+  --titel: Caprasimo, Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--nacht); overscroll-behavior: none; }
+body { font: 500 17px/1.35 "Alegreya Sans", system-ui, sans-serif; font-variant-numeric: lining-nums; color: var(--papier); user-select: none; -webkit-user-select: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--glut); outline-offset: 2px; }
+
+#buehne { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
+body:not([data-schirm=laden]) #buehne { opacity: 1; }
+main { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+[data-schirm=start] #start, [data-schirm=spiel] #spiel { opacity: 1; visibility: visible; }
+#ohne3d { display: none; }
+[data-schirm=fehler] #ohne3d { display: block; position: fixed; inset: 0; margin: auto; height: fit-content; max-width: 32ch; padding: 24px; text-align: center; }
+
+/* ---------- Knöpfe ---------- */
+.knopf {
+  min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; font-weight: 700; font-size: 18px;
+  background: #123542; color: var(--papier);
+  box-shadow: inset 0 1px 0 #ffffff1f, inset 0 0 0 1px #ffffff12, 0 3px 10px #0006;
+  transition: transform .12s, filter .15s, opacity .15s;
+}
+.knopf:active:not(:disabled) { transform: translateY(2px) scale(.985); filter: brightness(1.12); }
+.knopf:disabled { opacity: .5; cursor: default; }
+.knopf.haupt { background: var(--kirsch); font-family: var(--titel); font-weight: 400; font-size: 20px; box-shadow: inset 0 1px 0 #ffb09a66, inset 0 -3px 0 #0003, 0 4px 14px #0007; }
+.knopf.haupt:disabled { background: #47302b; opacity: .82; color: #e7cfc4; }
+.knopf.leise { background: none; box-shadow: none; color: var(--rauch); }
+
+/* ---------- Start ---------- */
+#start { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+#held { flex: 0 0 clamp(210px, 37vh, 360px); text-align: center; padding-top: calc(var(--oben) + clamp(8px, 2.4vh, 26px)); pointer-events: none; }
+#held h1 { font: 400 clamp(54px, 17vw, 84px)/1 var(--titel); color: #ffe6bd; text-shadow: 0 0 34px #ff9a3d8c, 0 2px 0 #7b3a12, 0 5px 16px #000a; letter-spacing: -.01em; }
+#auswahl {
+  flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px 0; display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(#0b161b00, #0b161be8 34px, #0b161bf5);
+}
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend, #wer { font: 700 17px/1.2 "Alegreya Sans", sans-serif; color: var(--rauch); padding: 0; margin-bottom: 7px; }
+input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+
+#fortsetzen { text-align: left; padding: 9px 16px; display: grid; background: var(--petrol); }
+#fortsetzen span { font-weight: 500; font-size: 15px; color: #cfe0e3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.arten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.arten legend { grid-column: 1 / -1; }
+.arten label {
+  position: relative; padding: 11px 12px 12px; border-radius: 12px; cursor: pointer; display: grid; gap: 2px; align-content: start;
+  background: #13242b; box-shadow: inset 0 0 0 1px #ffffff17; transition: background .2s, color .2s, transform .2s;
+}
+.arten b { font: 400 clamp(17px, 4.9vw, 21px)/1.15 var(--titel); }
+.arten span { font-size: 15px; line-height: 1.22; color: var(--rauch); }
+.arten label:has(:checked) { background: var(--papier); color: var(--tinte); transform: translateY(-2px); box-shadow: 0 6px 20px #0008, 0 0 26px #ffab4a38; }
+.arten label:has(:checked) b { color: var(--kirsch); }
+.arten label:has(:checked) span { color: #5d4a3e; }
+label:has(:focus-visible) { outline: 3px solid var(--glut); outline-offset: 2px; }
+
+#plaetze { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.platz { position: relative; height: 62px; border-radius: 8px; min-width: 0; }
+/* Platzkarten aus gefaltetem Papier */
+.platz.mensch, .platz.computer {
+  background: linear-gradient(#fff8e8 0 48%, #e9dcc0 49%, var(--papier) 53%); color: var(--tinte); padding: 6px 34px 5px 12px;
+  display: grid; align-content: space-between; justify-items: start; box-shadow: 0 5px 14px #0007;
+}
+.platz.computer { background: linear-gradient(#20596b 0 48%, #0f3542 49%, var(--petrol) 53%); color: var(--papier); }
+.platz input, .platz b { font: 400 19px/1.2 var(--titel); width: 100%; background: none; border: 0; padding: 0; height: 26px; outline-offset: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; -webkit-user-select: text; }
+.platz input::placeholder { color: #a08e7b; }
+.platz small { font-size: 14px; color: #7c6857; }
+.stufe { background: none; border: 0; padding: 0; height: 24px; font-size: 15px; font-weight: 700; color: #d5e4e6; display: flex; align-items: center; gap: 3px; }
+.stufe::after { content: ""; position: absolute; inset: 0 40px 0 0; } /* ganze Karte tippen */
+.stufe i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff38; }
+.stufe i.an { background: var(--glut); box-shadow: 0 0 6px var(--glut); }
+.stufe i:last-of-type { margin-right: 4px; }
+.weg { position: absolute; right: 0; top: 0; width: 40px; height: 100%; border: 0; background: none; font-size: 24px; line-height: 1; opacity: .6; }
+.platz.frei { display: grid; grid-template-rows: 1fr 1fr; gap: 4px; }
+.platz.frei button { border: 1.5px dashed #ffffff40; background: #ffffff0a; border-radius: 8px; font-weight: 700; font-size: 16px; line-height: 1; min-height: 0; }
+.platz.frei:nth-child(odd) { grid-column: 1 / -1; height: 48px; grid-template: 1fr / 1fr 1fr; gap: 9px; }
+
+.wahl { display: flex; border-radius: 12px; background: #13242b; box-shadow: inset 0 0 0 1px #ffffff17; position: relative; margin-top: 0; }
+.wahl legend { float: left; width: 38%; margin: 0; padding: 0 6px 0 12px; height: 46px; display: flex; align-items: center; line-height: 1.05; }
+.wahl label { flex: 1 1 auto; cursor: pointer; position: relative; }
+.wahl span { display: grid; place-items: center; height: 38px; margin: 4px 3px; padding: 0 4px; border-radius: 9px; font-weight: 700; font-size: 16px; white-space: nowrap; transition: background .2s, color .2s; }
+.wahl :checked + span { background: var(--papier); color: var(--tinte); }
+
+.los { position: sticky; bottom: 0; margin: auto -16px 0; padding: 14px 16px calc(var(--unten) + 14px); display: grid; grid-template-columns: auto 1fr; gap: 10px; background: linear-gradient(#0b161b00, #0b161b 16px); }
+.los .knopf { min-height: 54px; }
+.los .haupt { font-size: 23px; }
+.los .gesperrt { filter: saturate(.45) brightness(.75); }
+#startfehler { grid-column: 1 / -1; text-align: center; color: #ffb59a; font-weight: 700; }
+#startfehler:empty { display: none; }
+
+/* ---------- Spiel ---------- */
+#spielflaeche { position: absolute; inset: 0; touch-action: none; }
+.gegner {
+  position: absolute; transform: translateX(-50%); padding: 3px 10px 4px; border-radius: 10px; text-align: center; line-height: 1.12; pointer-events: none;
+  background: #0b161bb8; transition: background .3s, box-shadow .3s; white-space: nowrap; overflow: hidden;
+}
+.gegner b { display: block; font: 400 16px/1.2 var(--titel); overflow: hidden; text-overflow: ellipsis; }
+.gegner span { font-size: 14px; color: var(--rauch); font-variant-numeric: lining-nums tabular-nums; }
+.gegner.eng { padding: 3px 5px 4px; }
+.gegner.eng b { font-size: 14px; }
+.gegner.eng span { font-size: 13px; }
+.gegner.dran { background: #6d2415e6; box-shadow: 0 0 0 1.5px var(--glut), 0 0 24px #ffa03c80; }
+.gegner.dran span { color: #ffe3c2; }
+#menue { position: absolute; right: 6px; top: calc(var(--oben) + 4px); width: 46px; height: 46px; border: 0; border-radius: 12px; background: #0b161bb8; display: grid; place-content: center; gap: 4px; }
+#menue i { width: 20px; height: 2.5px; border-radius: 2px; background: var(--papier); }
+#stapelzahl { position: absolute; transform: translate(-100%, -50%); font-weight: 800; font-size: 16px; padding: 1px 8px; border-radius: 20px; background: #0b161bb8; pointer-events: none; font-variant-numeric: lining-nums tabular-nums; }
+#meldung {
+  position: absolute; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); min-height: 30px; padding: 4px 14px; border-radius: 15px;
+  background: #0b161bd1; font-weight: 700; font-size: 16px; line-height: 1.3; text-align: center; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#meldung.fehler { background: #7a1f16f0; white-space: normal; transform: translate(-50%, calc(-100% + 30px)); }
+#leiste { position: absolute; left: 12px; right: 12px; max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr; gap: 8px; }
+#leiste .knopf { min-height: 0; height: 100%; padding: 0 13px; font-size: 17px; }
+#leiste .haupt { font-size: 19px; padding: 0 8px; white-space: nowrap; }
+
+/* ---------- Dialoge ---------- */
+dialog { border: 0; padding: 0; background: none; color: var(--papier); max-width: none; max-height: none; width: 100%; height: 100%; }
+dialog::backdrop { background: #050b0eb3; }
+dialog[open] { display: grid; align-items: end; justify-items: center; animation: herein .32s cubic-bezier(.2, .9, .3, 1); }
+@keyframes herein { from { transform: translateY(40px); opacity: 0; } }
+.blatt {
+  width: 100%; max-width: 520px; max-height: calc(100dvh - var(--oben) - 20px); overflow-y: auto; overscroll-behavior: contain; padding: 24px 20px calc(var(--unten) + 20px);
+  background: #11232b; border-radius: 22px 22px 0 0; box-shadow: 0 -1px 0 #ffffff24 inset, 0 1px 0 #ffffff24 inset, 0 -10px 50px #000a; display: grid; gap: 12px;
+}
+.blatt h2 { font: 400 28px/1.12 var(--titel); color: #ffe6bd; text-wrap: balance; }
+.blatt h3 { font: 800 18px/1.2 "Alegreya Sans", sans-serif; color: var(--glut); margin: 6px 0 -6px; }
+.blatt ul { padding-left: 1.1em; display: grid; gap: 5px; }
+.blatt .klein { font-size: 15px; color: var(--rauch); text-align: center; }
+.knoepfe { display: grid; gap: 9px; margin-top: 6px; }
+.knoepfe .haupt { min-height: 54px; font-size: 22px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+th { font-weight: 500; font-size: 15px; color: var(--rauch); }
+th, td { text-align: right; padding: 7px 10px; }
+th:first-child, td:first-child { text-align: left; }
+td { border-top: 1px solid #ffffff17; font-size: 19px; }
+td:first-child { font-family: var(--titel); }
+.vorn td { background: var(--papier); color: var(--tinte); border-color: transparent; }
+.vorn td:first-child { border-radius: 9px 0 0 9px; color: var(--kirsch); }
+.vorn td:last-child { border-radius: 0 9px 9px 0; }
+.weitergeben .blatt { text-align: center; padding-top: 34px; gap: 8px; }
+.weitergeben h2 { font-size: 46px; margin-bottom: 18px; overflow: hidden; text-overflow: ellipsis; }
+.weitergeben .haupt { min-height: 62px; font-size: 24px; }
+.weitergeben::backdrop { background: #050b0e80; }
+
+/* ---------- Breite Bildschirme ---------- */
+@media (min-aspect-ratio: 11/10) {
+  #start { flex-direction: row; }
+  #held { flex: 1 1 54%; height: 100%; }
+  #held h1 { font-size: clamp(48px, 9vw, 130px); }
+  #auswahl { flex: 0 0 min(46%, 480px); margin: 0; min-height: 100%; height: fit-content; padding-top: 24px; background: #0b161bee; }
+  .los { margin-top: auto; }
+  dialog[open] { align-items: center; }
+  .blatt { border-radius: 22px; padding-bottom: 22px; }
+}
+@media (max-height: 520px) {
+  .gegner { padding: 1px 8px 2px; display: flex; gap: 6px; align-items: baseline; }
+  #leiste .knopf { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::backdrop { transition: none !important; animation: none !important; } }

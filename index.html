@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1216">
+  <meta name="description" content="Rommé und Räuberrommé am gemütlichen Holztisch, gegen Freunde oder den Computer.">
+  <title>Rommé</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='18' y='6' width='64' height='88' rx='10' fill='%23fbf4e4'/><path d='M50 74C36 60 24 52 24 40c0-9 6-14 13-14 6 0 11 4 13 9 2-5 7-9 13-9 7 0 13 5 13 14 0 12-12 20-26 34Z' fill='%23b3261e'/></svg>">
+  <link rel="preload" href="assets/fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/stil.css?v=2">
+  <script type="module" src="src/main.js?v=2"></script>
+</head>
+<body data-schirm="laden">
+  <canvas id="buehne" aria-hidden="true"></canvas>
+
+  <main id="start">
+    <header id="held"><h1>Rommé</h1></header>
+    <div id="auswahl">
+      <button id="fortsetzen" class="knopf" hidden><b>Weiterspielen</b><span></span></button>
+
+      <fieldset class="arten">
+        <legend>Was spielt ihr?</legend>
+        <label><input type="radio" name="modus" value="normal"><b>Rommé</b><span>Was liegt, das liegt. Anlegen erlaubt.</span></label>
+        <label><input type="radio" name="modus" value="raeuber"><b>Räuberrommé</b><span>Alles auf dem Tisch darf umgebaut werden.</span></label>
+      </fieldset>
+
+      <section aria-labelledby="wer">
+        <h2 id="wer">Wer sitzt am Tisch?</h2>
+        <ul id="plaetze"></ul>
+      </section>
+
+      <fieldset class="wahl">
+        <legend>Auslegen ab</legend>
+        <label><input type="radio" name="minimum" value="0"><span>egal</span></label>
+        <label><input type="radio" name="minimum" value="30"><span>30</span></label>
+        <label><input type="radio" name="minimum" value="40"><span>40 Punkte</span></label>
+      </fieldset>
+      <fieldset class="wahl">
+        <legend>Gespielt wird</legend>
+        <label><input type="radio" name="ziel" value="0"><span>1 Runde</span></label>
+        <label><input type="radio" name="ziel" value="250"><span>bis 250</span></label>
+        <label><input type="radio" name="ziel" value="500"><span>bis 500</span></label>
+      </fieldset>
+
+      <fieldset class="wahl">
+        <legend>Über Eck (K-A-2)</legend>
+        <label><input type="radio" name="ueberEck" value="true"><span>erlaubt</span></label>
+        <label><input type="radio" name="ueberEck" value="false"><span>nicht erlaubt</span></label>
+      </fieldset>
+
+      <div class="los">
+        <p id="startfehler" role="alert"></p>
+        <button id="startregeln" class="knopf">Regeln</button>
+        <button id="los" class="knopf haupt">Karten geben</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="spiel">
+    <div id="spielflaeche"></div>
+    <div id="gegner"></div>
+    <button id="menue" aria-label="Menü"><i></i><i></i><i></i></button>
+    <span id="stapelzahl" aria-label="Karten im Stapel"></span>
+    <p id="meldung" role="status" aria-live="polite"></p>
+    <div id="leiste">
+      <button id="sortieren" class="knopf">Sortieren</button>
+      <button id="zurueck" class="knopf">Zurück</button>
+      <button id="haupt" class="knopf haupt">Karte ziehen</button>
+    </div>
+  </main>
+
+  <p id="ohne3d">Dein Browser kann den 3D-Tisch nicht anzeigen (WebGL 2 fehlt). Bitte probiere einen aktuellen Browser wie Chrome, Firefox oder Safari.</p>
+</body>
+</html>
