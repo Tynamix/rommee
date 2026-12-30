@@ -33,10 +33,11 @@ export class Dialoge {
     });
   }
 
-  ergebnis(S, e, { weiter, neu }, verzug) {
+  /** @param {{weiter: Function, neu: Function, online?: {me: number, ready: boolean, names: string[]}}} o */
+  ergebnis(S, e, { weiter, neu, online }, verzug) {
     this.schliesse();
     const du = S.spieler.filter((s) => s.typ === "mensch").length === 1;
-    const heisst = (i) => (du && S.spieler[i].typ === "mensch" ? "Du" : S.spieler[i].name);
+    const heisst = (i) => ((online ? i === online.me : du && S.spieler[i].typ === "mensch") ? "Du" : S.spieler[i].name);
     const gewinnt = (l) => (l.length === 1 && heisst(l[0]) !== "Du" ? "gewinnt" : l.length === 1 ? "gewinnst" : "gewinnen");
     const liste = e.vorbei && S.ziel ? e.gewinner : e.sieger === null ? [] : [e.sieger];
     const titel = !liste.length ? "Keine Karten mehr" : `${liste.map(heisst).join(" und ")} ${gewinnt(liste)}${e.vorbei ? "!" : " die Runde"}`;
@@ -44,11 +45,31 @@ export class Dialoge {
       : e.handrommee ? "Handrommé: alles auf einen Schlag ausgelegt. Die anderen zählen doppelt."
       : e.vorbei && S.ziel ? `Nach ${S.runden.length} ${S.runden.length === 1 ? "Runde" : "Runden"} mit den wenigsten Minuspunkten.` : "Handkarten zählen als Minuspunkte.";
     const knoepfe = e.vorbei
-      ? [el("button", { class: "knopf haupt", onclick: () => { this.schliesse(); neu(); } }, "Neues Spiel")]
+      ? [el("button", { class: "knopf haupt", onclick: () => { this.schliesse(); neu(); } }, online ? "Zurück in den Raum" : "Neues Spiel")]
+      : online ? this.nextTogether(online, weiter)
       : [el("button", { class: "knopf haupt", onclick: () => { this.schliesse(); weiter(); } }, "Nächste Runde")];
     this.spaeter = setTimeout(() => this.zeige("ergebnis", [
       el("h2", {}, titel), el("p", {}, text), this.tabelle(S, e.punkte, liste), el("div", { class: "knoepfe" }, knoepfe),
     ], { fest: true }), verzug);
+  }
+  /** Online the next round starts once everybody has seen the result */
+  nextTogether({ ready, names }, proceed) {
+    const button = el("button", { class: "knopf haupt", disabled: ready, onclick: () => { button.disabled = true; this.waiting.ready = true; proceed(); this.zeigeWarten(); } }, "Nächste Runde");
+    this.waiting = { ready, names, text: el("p", { class: "klein", role: "status" }) };
+    this.zeigeWarten();
+    return [button, this.waiting.text];
+  }
+  zeigeWarten(names = this.waiting?.names) {
+    const w = this.waiting;
+    if (!w) return;
+    w.names = names;
+    w.text.textContent = w.ready && names.length ? `Warte auf ${names.join(", ")} …` : "";
+  }
+  /** Takes away the result, but not the menu or the rules */
+  schliesseErgebnis() {
+    clearTimeout(this.spaeter);
+    this.waiting = null;
+    if (this.offen?.classList.contains("ergebnis")) this.schliesse();
   }
 
   tabelle(S, runde, vorn = []) {
@@ -59,7 +80,7 @@ export class Dialoge {
         el("td", {}, S.spieler[i].name), runde && el("td", {}, `+${runde[i]}`), el("td", {}, String(S.spieler[i].punkte))))));
   }
 
-  menue({ S, regeln, beenden }) {
+  menue({ S, regeln, beenden, online }) {
     const ton = el("button", { class: "knopf", onclick: () => {
       klang.setzeStumm(!klang.istStumm());
       ton.textContent = klang.istStumm() ? "Ton einschalten" : "Ton ausschalten";
@@ -71,8 +92,8 @@ export class Dialoge {
       el("div", { class: "knoepfe" },
         el("button", { class: "knopf haupt", onclick: () => this.schliesse() }, "Weiterspielen"),
         el("button", { class: "knopf", onclick: regeln }, "Spielregeln"), ton,
-        el("button", { class: "knopf leise", onclick: () => { this.schliesse(); beenden(); } }, "Zum Startbildschirm"),
-        el("p", { class: "klein" }, "Der Spielstand bleibt gespeichert.")),
+        el("button", { class: "knopf leise", onclick: () => { this.schliesse(); beenden(); } }, online ? "Spiel verlassen" : "Zum Startbildschirm"),
+        el("p", { class: "klein" }, online ? "Wenn du gehst, spielt der Computer für dich weiter. Zurückkommen kannst du jederzeit." : "Der Spielstand bleibt gespeichert.")),
     ]);
   }
 

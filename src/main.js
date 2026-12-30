@@ -5,6 +5,8 @@ import { Spielansicht } from "./ui/spielansicht.js";
 import { Dialoge } from "./ui/dialoge.js";
 import { Partie } from "./partie.js";
 import { Denker } from "./ki/denker.js";
+import { server } from "./net/address.js";
+import { Net } from "./net/net.js";
 import * as klang from "./klang.js";
 import { ladeEinstellungen, ladeSpiel, merkeEinstellungen, merkeSpiel } from "./speicher.js";
 
@@ -35,6 +37,20 @@ async function los() {
     ansicht.wahl.clear();
     schirm("spiel");
   }
+  const net = new Net({
+    ansicht, denker, redraw: () => startbild.update(), showStart: () => leaveTable(),
+    showGame: () => {
+      partie?.verlasse();
+      partie = null;
+      ansicht.partie = net.game;
+      ansicht.imSpiel = true;
+      ansicht.wahl.clear();
+      dialoge.schliesse();
+      schirm("spiel");
+      ansicht.kamera.breite = innerWidth; ansicht.kamera.hoehe = innerHeight;
+      szene.fahreKamera(ansicht.kamera, 1.5);
+    },
+  });
   const startbild = new Startbild(szene, {
     regeln: (o) => dialoge.regeln(o),
     start: async (o) => {
@@ -53,19 +69,26 @@ async function los() {
       partie.setzeFort(s);
       szene.fahreKamera(ansicht.kamera, 1.5);
     },
-  });
+  }, net);
   ansicht.beimBeenden = () => {
     if (partie.S.phase === "ende" && partie.S.ergebnis.vorbei) merkeSpiel(null);
     partie.verlasse();
+    leaveTable();
+  };
+  /** Back to the start screen, from any kind of game or none */
+  function leaveTable() {
+    if (!ansicht.partie) return startbild.update();
+    partie = null;
+    dialoge.schliesse();
     ansicht.partie = null; ansicht.imSpiel = false;
     szene.beendeWirbel();
     szene.hoefe = [];
     for (let id = 0; id < 110; id++) szene.verstecke(id);
     schirm("start");
     startbild.zeige(false);
-  };
+  }
   document.getElementById("menue").onclick = () => dialoge.menue({
-    S: partie.S, regeln: () => dialoge.regeln(partie.S), beenden: () => ansicht.beenden(),
+    S: ansicht.partie.S, regeln: () => dialoge.regeln(ansicht.partie.S), online: !!net.game, beenden: () => (net.game ? net.leave() : ansicht.beenden()),
   });
 
   let uhr;
@@ -83,6 +106,8 @@ async function los() {
   startbild.zeige();
   szene.starte();
   schirm("start");
-  window.Rommee = { szene, ansicht, get partie() { return partie; } }; // zum Testen in der Konsole
+  // Page reloaded: back into the room
+  if (server() && net.invitation && net.invitation === net.remembered?.code) net.join(net.invitation);
+  window.Rommee = { szene, ansicht, net, startbild, get partie() { return ansicht.partie; } }; // zum Testen in der Konsole
 }
 los();

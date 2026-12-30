@@ -8,16 +8,22 @@
   <title>Rommé</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='18' y='6' width='64' height='88' rx='10' fill='%23fbf4e4'/><path d='M50 74C36 60 24 52 24 40c0-9 6-14 13-14 6 0 11 4 13 9 2-5 7-9 13-9 7 0 13 5 13 14 0 12-12 20-26 34Z' fill='%23b3261e'/></svg>">
   <link rel="preload" href="assets/fonts/caprasimo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/stil.css?v=2">
-  <script type="module" src="src/main.js?v=2"></script>
+  <link rel="stylesheet" href="css/stil.css?v=3">
+  <script type="module" src="src/main.js?v=3"></script>
 </head>
 <body data-schirm="laden">
   <canvas id="buehne" aria-hidden="true"></canvas>
 
   <main id="start">
     <header id="held"><h1>Rommé</h1></header>
-    <div id="auswahl">
-      <button id="fortsetzen" class="knopf" hidden><b>Weiterspielen</b><span></span></button>
+    <div id="auswahl" data-view="local">
+      <fieldset class="wahl" id="where" aria-label="Wo wird gespielt?">
+        <label><input type="radio" name="where" value="local"><span>An einem Gerät</span></label>
+        <label><input type="radio" name="where" value="online"><span>Übers Internet</span></label>
+      </fieldset>
+      <button id="rejoin" class="knopf resume" hidden><b>Zurück ins Internetspiel</b><span></span></button>
+      <section id="online" aria-label="Internetspiel"></section>
+      <button id="fortsetzen" class="knopf resume" hidden><b>Weiterspielen</b><span></span></button>
 
       <fieldset class="arten">
         <legend>Was spielt ihr?</legend>
@@ -25,7 +31,7 @@
         <label><input type="radio" name="modus" value="raeuber"><b>Räuberrommé</b><span>Alles auf dem Tisch darf umgebaut werden.</span></label>
       </fieldset>
 
-      <section aria-labelledby="wer">
+      <section id="seats" aria-labelledby="wer">
         <h2 id="wer">Wer sitzt am Tisch?</h2>
         <ul id="plaetze"></ul>
       </section>
@@ -49,6 +55,7 @@
         <label><input type="radio" name="ueberEck" value="false"><span>nicht erlaubt</span></label>
       </fieldset>
 
+      <button id="leave" class="knopf leise">Raum verlassen</button>
       <div class="los">
         <p id="startfehler" role="alert"></p>
         <button id="startregeln" class="knopf">Regeln</button>
@@ -70,6 +77,7 @@
     </div>
   </main>
 
+  <p id="offline" role="status">Keine Verbindung. Ich versuche es weiter.</p>
   <p id="ohne3d">Dein Browser kann den 3D-Tisch nicht anzeigen (WebGL 2 fehlt). Bitte probiere einen aktuellen Browser wie Chrome, Firefox oder Safari.</p>
 </body>
 </html>

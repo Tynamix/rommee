@@ -131,6 +131,12 @@ export class Szene {
       von: null, bogen: o.bogen ?? klemme(strecke * 0.12, 0, 1.6), beiAnkunft: o.beiAnkunft, beiStart: o.beiStart,
     };
   }
+  /** Two cards trade places at once. Nobody notices as long as both show their backs. */
+  swap(a, b) {
+    const x = this.karten[a], y = this.karten[b], old = { ...x };
+    Object.assign(x, y, { id: a });
+    Object.assign(y, old, { id: b });
+  }
   /** Karte ohne Bahn direkt führen (beim Ziehen mit dem Finger) */
   halte(id, p, q, s, ebene, dt) {
     const k = this.karten[id];

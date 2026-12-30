@@ -11,8 +11,9 @@ export class Denker {
       this.arbeiter.onerror = () => { this.arbeiter = null; for (const o of this.offen.values()) o.fertig(rechne(o.frage, o.v)); this.offen.clear(); };
     } catch { this.arbeiter = null; }
   }
-  frage(frage, S) {
-    const v = sicht(S);
+  frage(frage, S) { return this.compute(frage, sicht(S)); }
+  /** Same question, but for a view that comes from the server */
+  compute(frage, v) {
     if (!this.arbeiter) return Promise.resolve(rechne(frage, v));
     return new Promise((fertig) => {
       const nr = ++this.nr;
