@@ -16,6 +16,7 @@ export class Partie {
     this.ansicht = ansicht;
     this.denker = denker;
     this.lauf = 0; // jede neue Partie bekommt eine Nummer, alte Abläufe erkennen daran, dass sie vorbei sind
+    this.step = 0; // only the latest call of weiter() leads on, otherwise a computer could play the same turn twice
     this.S = null;
   }
 
@@ -54,6 +55,7 @@ export class Partie {
   /** Nächster Schritt im Ablauf, je nachdem, wer dran ist */
   async weiter() {
     const { S, ansicht } = this;
+    this.step++;
     if (S.phase === "ende") return ansicht.ergebnis(S.ergebnis);
     if (this.spieler.typ === "computer") return this.computerZug();
     if (this.verdeckt || this.blick !== S.dran) {
@@ -123,8 +125,8 @@ export class Partie {
 
   async computerZug() {
     const { S, ansicht, denker } = this;
-    const lauf = this.lauf, name = this.spieler.name;
-    const vorbei = () => lauf !== this.lauf;
+    const { lauf, step } = this, name = this.spieler.name;
+    const vorbei = () => lauf !== this.lauf || step !== this.step;
     const pause = async (s) => { await warte(s); return vorbei(); };
     ansicht.zeige();
 

@@ -36,6 +36,9 @@ export function waehleStapel(v) {
   return abwerfbar && plan.hand.length <= ohne.hand.length ? "ablage" : "stapel";
 }
 
+/** A sensible turn without rebuilding the table. Fast enough for the server, which has little computing time. */
+export const quickPlan = (v) => planeZug({ ...v, stufe: "mittel", rebuild: false });
+
 // ---------- Legen ----------
 
 /**
@@ -55,7 +58,7 @@ function plane(v, sicher) {
   if (!st.draussen) {
     if (uebersieht() && v.vonAblage === null) return st;
     if (!ersteAuslage(st, v)) return st;
-  } else if (v.modus === "normal" || v.stufe === "leicht") {
+  } else if (v.modus === "normal" || v.stufe === "leicht" || v.rebuild === false) {
     legeKombinationen(st, v);
   }
   for (let weiter = true; weiter;) {
@@ -64,7 +67,7 @@ function plane(v, sicher) {
     if (legeAn(st, v, uebersieht)) weiter = true;
     if (weiter && legeKombinationen(st, v)) weiter = true;
   }
-  if (v.modus === "raeuber" && v.stufe !== "leicht") baueUm(st, v);
+  if (v.modus === "raeuber" && v.stufe !== "leicht" && v.rebuild !== false) baueUm(st, v);
   // Nur noch die eben genommene Karte übrig: die dürfte nicht abgeworfen werden, also den letzten Schritt lassen
   if (v.vonAblage !== null && st.hand.length === 1 && st.hand[0] === v.vonAblage) return letztenSchrittLassen(v, st);
   return st;

@@ -9,3 +9,9 @@ export function ladeSpiel() {
   return s && s.S && s.S.version === 1 ? s : null;
 }
 export const merkeSpiel = (s) => schreibe("rommee-spiel", s);
+/** Room of an online game. After a day the server no longer has it. */
+export function loadRoom() {
+  const r = lies("rommee-room");
+  return r && Date.now() - r.time < 24 * 3600e3 ? r : null;
+}
+export const rememberRoom = (r) => schreibe("rommee-room", r);

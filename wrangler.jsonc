@@ -1,0 +1,18 @@
+// Server for online games on Cloudflare. Every merge to main deploys it again.
+{
+  "name": "rommee",
+  "main": "server/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "GameRoom" }] },
+  "exports": { "GameRoom": { "type": "durable-object", "storage": "sqlite" } },
+  // Only these pages may use the server
+  "vars": { "ALLOWED": "https://rommee.gh.implement.software https://rommee-preview.implement.software" },
+  // Cloudflare builds a separate trial server with its own rooms for every branch. It inherits nothing from above, so everything is repeated here.
+  "previews": {
+    "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "GameRoom" }] },
+    "vars": { "ALLOWED": "https://rommee-preview.implement.software" }
+  }
+}

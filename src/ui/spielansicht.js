@@ -50,7 +50,8 @@ export class Spielansicht {
   sichtschutz(name) { return this.dialoge.sichtschutz(name); }
   ergebnis(e) {
     const { S } = this;
-    const menschGewinnt = (e.vorbei ? e.gewinner : [e.sieger]).some((i) => i !== null && S.spieler[i].typ === "mensch");
+    const { partie } = this;
+    const menschGewinnt = (e.vorbei ? e.gewinner : [e.sieger]).some((i) => i !== null && (partie.online ? i === partie.blick : S.spieler[i].typ === "mensch"));
     spiele(menschGewinnt ? "sieg" : "verloren");
     if (menschGewinnt) {
       const a = this.plan.ablage, p = this.kamera.zuTisch(a.x, a.y, 0.3);
@@ -58,8 +59,9 @@ export class Spielansicht {
       if (e.vorbei) this.szene.wirbel();
     }
     this.dialoge.ergebnis(S, e, {
-      weiter: () => this.partie.neueRunde(),
-      neu: () => this.beenden(),
+      weiter: () => partie.neueRunde(),
+      neu: () => (partie.online ? partie.toRoom() : this.beenden()),
+      online: partie.online && { me: partie.blick, ready: partie.ready, names: partie.waitNames },
     }, menschGewinnt && e.vorbei ? 1500 : 500);
   }
 
@@ -246,7 +248,7 @@ export class Spielansicht {
   }
 
   zeigeMeldung() {
-    if (!this.plan || !this.S) return;
+    if (!this.plan || !this.partie?.S) return;
     const m = this.kurz || { text: this.dauerText(), art: "" };
     this.$meldung.textContent = m.text;
     this.$meldung.className = m.art;
@@ -257,6 +259,7 @@ export class Spielansicht {
     const { S, partie } = this;
     if (S.phase === "ende") return "";
     if (this.zug) return this.zug.text || "";
+    if (partie.online && !partie.amZug) return partie.waitText;
     if (!partie.amZug) return partie.spieler.typ === "computer" ? `${partie.spieler.name} überlegt …` : "";
     const du = partie.mehrereMenschen ? this.ich.name + ", du" : "Du";
     if (S.phase === "ziehen") return `${du} bist dran. Zieh eine Karte.`;
